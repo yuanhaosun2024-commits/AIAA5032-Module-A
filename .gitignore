@@ -1,0 +1,7 @@
+# Publish only source, schema definitions and the project guide.
+*
+!/.gitignore
+!/README.md
+!/*.py
+!/query_exposure.input.schema.json
+!/query_exposure.output.schema.json

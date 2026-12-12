@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "query_exposure valid request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "area_id",
+    "scenario_id",
+    "data_version",
+    "query_type"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*"
+    },
+    "parameter_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*"
+    },
+    "area_id": {
+      "const": "WOL_MURRAYFIELD_NGD_2025_V1"
+    },
+    "scenario_id": {
+      "enum": [
+        "SEPA_RIVER_M_V3_0",
+        "SEPA_RIVER_M_CC_V3_0"
+      ]
+    },
+    "data_version": {
+      "const": "moduleA-2026-11-11-step1-v1"
+    },
+    "query_type": {
+      "enum": [
+        "object",
+        "community",
+        "communities",
+        "study"
+      ]
+    },
+    "preference": {},
+    "depth_requirement": {
+      "enum": [
+        "none",
+        "categorical_complete",
+        "continuous"
+      ]
+    },
+    "object_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      }
+    },
+    "community_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^S[0-9]{8}$"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "query_type": {
+            "const": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "object_ids"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "community_ids"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "query_type": {
+            "const": "community"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "community_ids"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "object_ids"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "community_ids": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "query_type": {
+            "const": "communities"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "community_ids"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "object_ids"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "query_type": {
+            "const": "study"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "object_ids"
+              ]
+            },
+            {
+              "required": [
+                "community_ids"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
